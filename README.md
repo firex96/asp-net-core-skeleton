@@ -565,6 +565,7 @@ curl -k https://localhost:7274/connect/token -d grant_type=client_credentials \
 | `~Configuration` (`@Configuration`) | `~Extensions` (DI 확장 메서드) |
 | MapStruct (`unmappedTargetPolicy = ERROR`) | Mapperly 엄격 모드 |
 | `~JpaRepository` | 없음 — `AppDbContext` 의 `DbSet` 이 그 자리다 |
+| 조회 메서드 `get`·`find`(단수) · `getAll`·`findAll`(복수) — 리포지토리는 `find`, EntityService 는 `get` | `Get`(없으면 예외) · `Find`(없으면 null) · `List`(복수) — 단수·복수와 없음 처리를 동사로 나눈다 |
 | `@Transactional` | `IMainTransaction.ExecuteAsync` |
 | `ErrorResponseModel` | ProblemDetails + `code` · `divisionCode` |
 | MDC · `TaskDecorator` | 로깅 scope · AsyncLocal (전달 장치가 필요 없다) |
