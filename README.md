@@ -255,7 +255,7 @@ EntityService 의 조회를 **인스턴스 메모리(L1) + Redis(L2) + Redis 백
 - 응답 상태와 코드는 언제나 일치한다. 상태와 코드가 어긋난 응답은 나가지 않는다.
 - 4xx 는 검증 실패(`errors`)를 빼고 언제나 `detail` 이 있다 — 문장이 없는 응답은 `CustomizeProblemDetails` 가 상태별 문장(`ErrorMessages.ForStatus`)을 채우고, 401 · 403 문장은 SPA 의 대비 문장과 같다.
 - 5xx 는 언제나 `detail` 이 없다 — 앱이 `Problem(detail: …)` · `TypedResults.Problem(…)` 으로 줘도 `CustomizeProblemDetails` 가 지운다. 내부 사정은 로그에만 남긴다.
-- `detail` · `errors` 의 문구는 화면에 그대로 보여도 되는 사용자 문장이다 — SPA 클라이언트가 `errors` 를 필드 오류로 그대로 보인다. .NET 기본 문구(타입 이름 · JSON 경로 · 영어 DataAnnotations 문구)는 `AddSkeletonWeb()` 이 한국어 문장으로 바꾼다 — 모델 바인딩 문구(`KoreanModelBindingMessages`), 메시지를 지정하지 않은 검증 특성(`KoreanValidationMetadataProvider`), JSON 입력 오류(`UserFacingValidationResponse`), 열거형 코드. 기술 정보는 로그에만 남는다.
+- `detail` · `errors` 의 문구는 화면에 그대로 보여도 되는 사용자 문장이다 — SPA 클라이언트가 `errors` 를 필드 오류로 그대로 보인다. .NET 기본 문구(타입 이름 · JSON 경로 · 영어 DataAnnotations 문구)는 `AddSkeletonWeb()` 이 한국어 문장으로 바꾼다 — 모델 바인딩 문구(`KoreanModelBindingMessages`), 메시지를 지정하지 않은 검증 특성(`KoreanValidationMetadataProvider`), JSON 입력 오류(`UserFacingValidationResponse`), 열거형 코드. 5xx 의 기술 정보(예외)는 로그에만 남는다. 4xx 로그는 코드와 사용자 문장만 남긴다 — 예외 메시지는 바인딩 실패의 입력값 같은 요청 내용을 담을 수 있어 남기지 않는다.
 - 입력 모델의 참조 타입 필수 값은 `[Required]` 를 명시한다 — 암묵 required 는 끈다(`SuppressImplicitRequiredAttributeForNonNullableReferenceTypes`, 본문 매개변수 이름이 오류로 나가지 않게). 값 타입은 빠져도 0 이므로 `[JsonRequired]` 다.
 - 인증이 기본이라(fallback 인가 정책) 익명 요청은 경로 · 메서드 판정(404 · 405 · 415)보다 먼저 401 이다.
 - Server 의 SPA 폴백은 `/api` 밖 경로에만 응답한다 — `/api` 아래 없는 경로는 404 ProblemDetails 다. 폴백이 GET · HEAD 만 받아, 없는 `/api` 경로에 다른 메서드를 보내면 405 다.

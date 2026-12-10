@@ -83,7 +83,10 @@ public static class PasskeyEndpoints
         return TypedResults.Content(await signInManager.MakePasskeyCreationOptionsAsync(entity), "application/json");
     }
 
-    /// <summary>브라우저가 만든 패스키를 확인해 저장한다. 확인에 실패하면 400 이다.</summary>
+    /// <summary>
+    /// 브라우저가 만든 패스키를 확인해 저장한다. 확인에 실패하면 400 이다.
+    /// 확인 실패 로그에는 실패 종류만 남긴다 — 예외 메시지는 브라우저가 보낸 자격 증명 내용을 담을 수 있다.
+    /// </summary>
     private static async Task<Created<PasskeyResponse>> AddAsync(
         AddPasskeyRequest request, HttpContext context, UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager,
         ILoggerFactory loggerFactory)
@@ -92,7 +95,7 @@ public static class PasskeyEndpoints
         var attestation = await signInManager.PerformPasskeyAttestationAsync(request.Credential);
         if (!attestation.Succeeded)
         {
-            loggerFactory.CreateLogger(typeof(PasskeyEndpoints)).LogWarning(attestation.Failure, "패스키 등록 확인 실패 — {Reason}", attestation.Failure?.Message);
+            loggerFactory.CreateLogger(typeof(PasskeyEndpoints)).LogWarning("패스키 등록 확인 실패 — {FailureType}", attestation.Failure?.GetType().Name);
             throw new ClientBadRequestException("패스키를 등록하지 못했어요. 다시 시도해 주세요.");
         }
 

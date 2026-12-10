@@ -1,8 +1,13 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using AspNetCoreSkeletonApplication.Common.Web;
 using AspNetCoreSkeletonApplication.IntegrationTests.Support;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
 
 namespace AspNetCoreSkeletonApplication.IntegrationTests;
 
@@ -64,6 +69,26 @@ public class PasskeyTests(InfrastructureFixture infrastructure) : IAsyncLifetime
         Assert.Empty((await client.GetFromJsonAsync<JsonElement>("/api/account/passkeys", Token)).EnumerateArray());
         Assert.Equal(HttpStatusCode.NotFound, (await client.DeleteAsync("/api/account/passkeys/AAAA", Token)).StatusCode);
         Assert.True(userId > 0);
+    }
+
+    [Fact]
+    public async Task Management_BrokenPasskey_LogsOnlyTheFailureType()
+    {
+        // 확인 실패 예외의 메시지는 브라우저가 보낸 자격 증명 내용을 담을 수 있다 — 로그에는 실패 종류만 남는다
+        await using var factory = _factory.WithWebHostBuilder(builder => builder.ConfigureLogging(logging => logging.AddFakeLogging()));
+        var (client, _) = await TestUsers.SignInAsync(factory, "passkey-logger@example.com", administrator: false);
+        await client.PostAsync("/api/account/passkeys/options", null, Token);
+        var collector = factory.Services.GetFakeLogCollector();
+        collector.Clear();
+
+        var broken = await client.PostAsJsonAsync("/api/account/passkeys", new { credential = "{\"id\":\"LEAK-MARKER\",\"type\":\"public-key\"}", name = "노트북" }, Token);
+
+        Assert.Equal(HttpStatusCode.BadRequest, broken.StatusCode);
+        var record = Assert.Single(collector.GetSnapshot(), r => r.Category == typeof(PasskeyEndpoints).FullName);
+        Assert.Equal(LogLevel.Warning, record.Level);
+        Assert.Null(record.Exception);
+        Assert.StartsWith("패스키 등록 확인 실패 — ", record.Message);
+        Assert.DoesNotContain("LEAK-MARKER", record.Message);
     }
 
     [Fact]
